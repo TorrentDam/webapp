@@ -46,6 +46,9 @@ def TorrentPageComponent(
   def videoUrl(index: Int) =
     Config.httpUrl(s"torrent/$infoHash/data/$index")
 
+  def downloadUrl(index: Int) =
+    videoUrl(index) + "?download=true"
+
   val fileClickObserver = Observer[(Int, String)] { case (index, name) =>
     if isVideoFile(name) then
       routing.router.pushState(Page.Torrent(magnetLink.toMagnetUri, Some(index)))
@@ -79,7 +82,7 @@ def TorrentPageComponent(
         span(cls := "is-size-7 has-text-grey", child <-- availabilityPercent(index).map(p => s"$p%")),
         div(cls := "file-actions",
           a(cls := "button is-small is-light",
-            href := videoUrl(index),
+            href := downloadUrl(index),
             target := "_blank",
             download := fileName,
             span(cls := "icon", Icons.download),
@@ -233,7 +236,7 @@ def TorrentPageComponent(
         ),
         div(cls := "buttons",
           a(cls := "button is-light",
-            href := videoUrl(index),
+            href := downloadUrl(index),
             target := "_blank",
             download := fileName,
             span(cls := "icon", Icons.download),
@@ -330,7 +333,7 @@ private def openModal(
 private def modalActions(activeFile: ActiveFile, copyText: Observer[(String, String)], copied: Signal[Option[String]]) =
   div(cls := "card-footer",
     a(cls := "card-footer-item",
-      href := activeFile.src,
+      href := activeFile.src + "?download=true",
       target := "_blank",
       download := activeFile.name,
       span(cls := "icon", Icons.download),
